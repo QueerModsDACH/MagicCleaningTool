@@ -2,7 +2,7 @@
 // @name         Magic Cleaning Tool
 // @description  Ein Tool, das die Moderation auf Twitch erleichtert
 // @namespace    Magic Cleaning Tool …for a little better World
-// @version      26.11.9.1
+// @version      26.12.6.4
 // @match        *://www.twitch.tv/*
 // @run-at       document-idle
 // @author       QueerModsDACH - The original code is from victornpb - Inspired by Bann-Hammer (by RaidHammer)
@@ -14,7 +14,7 @@
 (function () {
     'use strict';
     // ##### ALLGEMEINE ANWENDUNGSKONFIGURATION ###################################
-    const myVersion = '26.11.9.1';
+    const myVersion = '26.12.6.4';
     const LOGPREFIX = '[QMD_MCT]\u25B6 ';
     const BROWSER_STORAGE_PREFIX = '_QMD_';
     const QMD_DATABASE_NAME = 'QMD_MagicCleaningTool';
@@ -336,6 +336,22 @@
     const modMenuOnImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/modmenu_on.png';
     const modMenuOffImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/modmenu_off.png';
     const minimierenImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/minimieren.png';
+    const buttonBackImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_Back_Icon.png';
+    const buttonExportImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_Export_Icon.png';
+    const buttonImportImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_Import_Icon.png';
+    const buttonBanAllImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_BanAll_Icon.png';
+    const buttonUnbanAllImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_UnbanAll_Icon.png';
+    const buttonCancelImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_Cancel_Icon.png';
+    const buttonQuickCheckAutoImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_QuickCheckAuto_Icon.png';
+    const buttonQuickCheckOffImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_QuickCheckOff_Icon.png';
+    const buttonQuickCheckRunningImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_QuickCheckRunning_Icon.png';
+    const buttonCheckpointAutoImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_CheckpointAuto_Icon.png';
+    const buttonCheckpointOffImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_CheckpointOff_Icon.png';
+    const buttonCheckpointIsBeingCreatedImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_CheckpointIsBeingCreated_Icon.png';
+    const buttonViewercardImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_Viewercard_Icon.png';
+    const buttonRemoveThisOneImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_RemoveThisOne_Icon.png';
+    const buttonUnbanThisOneImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_UnbanThisOne_Icon.png';
+    const buttonBanThisOneImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_BanThisOne_Icon.png';
     const buttonCommanderRootImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_CommanderRoot_Icon.png';
     const buttonSullyGnomeImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_SullyGnome_Icon.png';
     const buttonNightBotImage = 'https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/My_NightBot_Icon.png';
@@ -447,40 +463,26 @@
                 return;
             }
             action.isCheckpointPause = true;
+            updateCheckpointAutoToggle();
             cancelActiveBulkAction(
                 'Automatischer Checkpoint nach 30 Minuten; Aktion pausiert'
             );
         }, AUTO_CHECKPOINT_INTERVAL_MS);
     }
     function getCheckpointCountdownText(action) {
-        if (
-            !isCheckpointAuto ||
-            !action ||
-            !Number.isFinite(action.checkpointDueAt) ||
-            action.isCheckpointPause
-        ) {
+        if (!isCheckpointAuto || !action || !Number.isFinite(action.checkpointDueAt) || action.isCheckpointPause) {
             return '';
         }
-        const remainingMs = Math.max(
-            0,
-            action.checkpointDueAt - Date.now()
-        );
+        const remainingMs = Math.max(0, action.checkpointDueAt - Date.now());
         if (remainingMs < 60 * 1000) {
-            const seconds = Math.min(
-                59,
-                Math.max(1, Math.ceil(remainingMs / 1000))
-            );
+            const seconds = Math.min(59, Math.max(1, Math.ceil(remainingMs / 1000)));
             return `${seconds} ${seconds === 1 ? 'Sekunde' : 'Sekunden'}`;
         }
         const minutes = Math.ceil(remainingMs / (60 * 1000));
         return `${minutes} ${minutes === 1 ? 'Minute' : 'Minuten'}`;
     }
     function saveBulkActionCheckpoint(action) {
-        if (
-            !action ||
-            !action.listInfo ||
-            !action.listInfo.listSuffix
-        ) {
+        if (!action || !action.listInfo || !action.listInfo.listSuffix) {
             return;
         }
         const listInfo = action.listInfo;
@@ -499,19 +501,9 @@
             pausedAt: new Date().toISOString(),
             reason: action.cancelReason || 'Sammelaktion pausiert'
         };
-        const checkpointKey = getListStorageKey(
-            action.channel,
-            listInfo.action,
-            listInfo.listSuffix,
-            '_checkpoint'
-        );
+        const checkpointKey = getListStorageKey(action.channel, listInfo.action, listInfo.listSuffix, '_checkpoint');
         writeStorageValue(checkpointKey, checkpoint);
-        if (
-            activeListInfo &&
-            activeListInfo.listSuffix === listInfo.listSuffix &&
-            activeListInfo.action === listInfo.action &&
-            activeListInfo.channel === action.channel
-        ) {
+        if (activeListInfo && activeListInfo.listSuffix === listInfo.listSuffix && activeListInfo.action === listInfo.action && activeListInfo.channel === action.channel) {
             activeListInfo.checkpointInfo = checkpoint;
         }
     }
@@ -544,13 +536,7 @@
         if (action.action !== 'ban') {
             return;
         }
-        const skippedStorageKey = getListSkippedStorageKey(
-            actionChannel,
-            {
-                action: listInfo.action,
-                saveSuffix: listInfo.listSuffix
-            }
-        );
+        const skippedStorageKey = getListSkippedStorageKey(actionChannel, {action: listInfo.action, saveSuffix: listInfo.listSuffix});
         const storedSkippedUsers = new Set(normalizeUserList( readStorageValue(skippedStorageKey, []) ) );
         for (const user of action.skippedUsers || []) {
             if (!action.processedUsers.has(user)) {
@@ -622,19 +608,9 @@
             if (action.cancelled) {
                 saveBulkActionCheckpoint(action);
             } else if (action.listInfo?.listSuffix) {
-                const checkpointKey = getListStorageKey(
-                    action.channel,
-                    action.listInfo.action,
-                    action.listInfo.listSuffix,
-                    '_checkpoint'
-                );
+                const checkpointKey = getListStorageKey(action.channel, action.listInfo.action, action.listInfo.listSuffix, '_checkpoint');
                 writeStorageValue(checkpointKey, null);
-                if (
-                    activeListInfo &&
-                    activeListInfo.listSuffix === action.listInfo.listSuffix &&
-                    activeListInfo.action === action.listInfo.action &&
-                    activeListInfo.channel === action.channel
-                ) {
+                if (activeListInfo && activeListInfo.listSuffix === action.listInfo.listSuffix && activeListInfo.action === action.listInfo.action && activeListInfo.channel === action.channel) {
                     delete activeListInfo.checkpointInfo;
                 }
             }
@@ -660,6 +636,7 @@
                     : null
             };
             activeBulkAction = null;
+            updateCheckpointAutoToggle();
             if (action.cancelled) {
                 renderList();
             } else {
@@ -681,10 +658,7 @@
         const completed = action.completed;
         const remaining = Math.max(0, total - completed);
         if (action.cancelled) {
-            const cancelReason =
-                action.cancelReason
-                ? `Grund: ${action.cancelReason}.`
-                : 'Grund: unbekannt.';
+            const cancelReason = action.cancelReason ? `Grund: ${action.cancelReason}.` : 'Grund: unbekannt.';
             return [
                 'Sammelaktion abgebrochen.',
                 cancelReason,
@@ -694,9 +668,7 @@
             ].join(' ');
         }
         if (completed >= total) {
-            const failedText = action.failed > 0
-                ? ` Fehler: ${ action.failed.toLocaleString('de-DE') }.`
-                : '';
+            const failedText = action.failed > 0 ? ` Fehler: ${ action.failed.toLocaleString('de-DE') }.` : '';
             return [
                 'Sammelaktion abgeschlossen.',
                 `${ completed.toLocaleString('de-DE') } von ${ total.toLocaleString('de-DE') } Einträgen verarbeitet.`,
@@ -762,8 +734,7 @@
             const request = window.indexedDB.open(QMD_DATABASE_NAME, QMD_DATABASE_VERSION);
             request.onerror = () => {
                 reject(
-                    request.error ||
-                    new Error('IndexedDB konnte nicht geöffnet werden.')
+                    request.error || new Error('IndexedDB konnte nicht geöffnet werden.')
                 );
             };
             request.onupgradeneeded = () => {
@@ -876,8 +847,7 @@
     }
     qmdStorageReadyPromise = initializeQmdStorage();
     qmdStorageReadyPromise.then(() => {
-        isCheckpointAuto =
-            readStorageValue(CHECKPOINT_AUTO_STORAGE_KEY, true) !== false;
+        isCheckpointAuto = readStorageValue(CHECKPOINT_AUTO_STORAGE_KEY, true) !== false;
         checkpointSettingReady = true;
         updateCheckpointAutoToggle();
         if (activeBulkAction && isCheckpointAuto) {
@@ -919,9 +889,7 @@
     }
     function readStorageList(key) {
         const value = readStorageValue(key, []);
-        return Array.isArray(value)
-            ? value
-            : [];
+        return Array.isArray(value) ? value : [];
     }
     function writeStorageList(key, list) {
         return writeStorageValue(key, list);
@@ -959,9 +927,7 @@
         }
     }
     function normalizeUser(user) {
-        return String(user ?? '')
-            .trim()
-            .toLowerCase();
+        return String(user ?? '') .trim() .toLowerCase();
     }
     function isValidUsername(user) {
         const normalizedUser = normalizeUser(user);
@@ -1030,9 +996,7 @@
         return [...users];
     }
     function getListActionStorageName(action) {
-        return action === QMD_ACTION_UNBAN
-            ? QMD_STORAGE_STATE_UNBAN
-            : QMD_STORAGE_STATE_BAN;
+        return action === QMD_ACTION_UNBAN ? QMD_STORAGE_STATE_UNBAN : QMD_STORAGE_STATE_BAN;
     }
     function getListStorageKey(channel, action, listSuffix, extraSuffix = '') {
         const actionStorageName = getListActionStorageName(action);
@@ -1077,11 +1041,7 @@
         const newSkippedKey = getListSkippedStorageKey(channel, listConfig);
         const legacyProcessedKey = getListStorageKey(channel, listConfig.action, listConfig.saveSuffix);
         const legacyProcessedValue = readStorageValue(legacyProcessedKey, null);
-        if (
-            !qmdMemoryStore.has(newProcessedKey) &&
-            Array.isArray(legacyProcessedValue) &&
-            legacyProcessedValue.length > 0
-        ) {
+        if (!qmdMemoryStore.has(newProcessedKey) && Array.isArray(legacyProcessedValue) && legacyProcessedValue.length > 0) {
             const normalizedLegacyUsers = normalizeUserList(legacyProcessedValue);
             if (normalizedLegacyUsers.length > 0) {
                 writeStorageValue(newProcessedKey, normalizedLegacyUsers);
@@ -1089,11 +1049,7 @@
         }
         const legacySkippedKey = getListStorageKey(channel, listConfig.action, listConfig.saveSuffix, '_skipped');
         const legacySkippedValue = readStorageValue(legacySkippedKey, null);
-        if (
-            !qmdMemoryStore.has(newSkippedKey) &&
-            Array.isArray(legacySkippedValue) &&
-            legacySkippedValue.length > 0
-        ) {
+        if (!qmdMemoryStore.has(newSkippedKey) && Array.isArray(legacySkippedValue) && legacySkippedValue.length > 0) {
             const normalizedLegacySkippedUsers = normalizeUserList(legacySkippedValue);
             if (normalizedLegacySkippedUsers.length > 0) {
                 writeStorageValue(newSkippedKey, normalizedLegacySkippedUsers);
@@ -1146,19 +1102,9 @@
         if (!status) {
             return;
         }
-        const storageKeyName = getListStatusStorageKey(
-            channel,
-            {
-                action: listInfo.action,
-                saveSuffix: listInfo.listSuffix
-            }
-        );
+        const storageKeyName = getListStatusStorageKey(channel, {action: listInfo.action, saveSuffix: listInfo.listSuffix});
         writeStorageValue(storageKeyName, status);
-        const listConfig = LIST_BUTTONS.find(
-            (config) =>
-                config.saveSuffix === listInfo.listSuffix &&
-                config.action === listInfo.action
-        );
+        const listConfig = LIST_BUTTONS.find((config) => config.saveSuffix === listInfo.listSuffix && config.action === listInfo.action);
         if (listConfig) {
             applyListStatusToButton(listConfig, status);
         }
@@ -1228,9 +1174,7 @@
         if (!button) {
             return;
         }
-        const statusClasses = [
-            'qmd-list-status', 'qmd-status-unknown', 'qmd-status-empty', 'qmd-status-open', 'qmd-status-partial', 'qmd-status-complete', 'qmd-status-error'
-        ];
+        const statusClasses = ['qmd-list-status', 'qmd-status-unknown', 'qmd-status-empty', 'qmd-status-open', 'qmd-status-partial', 'qmd-status-complete', 'qmd-status-error'];
         button.classList.remove(...statusClasses);
         button.classList.add('qmd-list-status', getListStatusClass(status) );
         const description = getListStatusDescription(status);
@@ -1259,10 +1203,7 @@
         const checkedAt = new Date().toISOString();
         try {
             const controller = new AbortController();
-            const timeoutId = window.setTimeout(
-                () => controller.abort(),
-                10000
-            );
+            const timeoutId = window.setTimeout(() => controller.abort(), 10000);
             let sourceUsers;
             try {
                 const response = await fetch(
@@ -1399,12 +1340,7 @@
             } finally {
                 quickCheckPromise = null;
                 updateQuickCheckAutoToggle();
-                if (
-                    isQuickCheckAuto &&
-                    automaticQuickCheckPending &&
-                    activeChannel &&
-                    isCurrentChannelModerated()
-                ) {
+                if (isQuickCheckAuto && automaticQuickCheckPending && activeChannel && isCurrentChannelModerated()) {
                     window.setTimeout(
                         runPendingAutomaticQuickCheck,
                         250
@@ -1617,16 +1553,8 @@
         const disabledAttributes = listConfig.placeholder ? 'disabled aria-disabled="true"' : '';
         const title = listConfig.placeholder ? `${listConfig.altText} – noch nicht verfügbar` : listConfig.altText;
         return `
-            <button
-                id="${listConfig.id}"
-                class="${listConfig.className}"
-                type="button"
-                style="width: ${width};"
-                title="${title}"
-                aria-label="${title}"
-                data-list-number="${listConfig.number}"
-                ${disabledAttributes}
-            >${listConfig.text}</button>
+            <button id="${listConfig.id}" class="${listConfig.className}" type="button"
+            style="width: ${width};" title="${title}" aria-label="${title}" data-list-number="${listConfig.number}" ${disabledAttributes}>${listConfig.text}</button>
         `;
     }
     // Erzeugt alle Listenbuttons mit der vorgegebenen Anzahl pro Zeile.
@@ -1660,311 +1588,363 @@
     const listButtonsHtml = createAllListButtonsHtml();
     // ##### HTML-STRUKTUR UND STYLES DES MOD-TOOLS ##############################
     const html = /* html */ `
-        <div id="magicMorningStar" class="magicMorningStar">
-            <style>
-                .magicMorningStar {z-index: 99999999; position: absolute; top: 110px; left: 350px; width: 900px; min-width: 820px;
-                    max-width: calc(100vw - 24px); box-sizing: border-box; padding: 8px;
-                    background-color: var(--color-background-base); color: var(--color-text-base);
-                    border: var(--border-width-default) solid var(--color-border-base);
-                    box-shadow: var(--shadow-elevation-2); cursor: move; }
-                .magicMorningStar .handle { cursor: move; user-select: none; }
-                .magicMorningStar .svg { color: ${themeTextColor}; }
-                .magicMorningStar h6 { color: var(--color-hinted-grey-7); }
-                .magicMorningStar h6 button { height: auto; background: none; }
-                .magicMorningStar .header { position: relative; display: flex; align-items: center; }
+    <div id="magicMorningStar" class="magicMorningStar">
+        <style>
+            /* ########## Grundlayout und Typografie ########## */
+            .magicMorningStar {z-index: 99999999; position: absolute; top: 110px; left: 350px; width: 900px; min-width: 820px; max-width: calc(100vw - 24px); box-sizing: border-box; padding: 8px;
+                background-color: var(--color-background-base); color: var(--color-text-base); border: var(--border-width-default) solid var(--color-border-base); box-shadow: var(--shadow-elevation-2); cursor: move;}
+            .magicMorningStar .handle {cursor: move; user-select: none;}
+            .magicMorningStar .svg {color: ${themeTextColor};}
+            .magicMorningStar h6 {color: var(--color-hinted-grey-7);}
+            .magicMorningStar h6 button {height: auto; background: none;}
 
-                .magicMorningStar .header-divider { width: 92%; height: 1px; margin: 4px auto 2px;
-                    background: linear-gradient( 90deg, transparent, ${themeTextColor}, transparent ); opacity: 0.75;}
-                .magicMorningStar .footer-divider { margin: 8px auto 2px;}
+            /* ########## Kopfbereich, Titel und Trenner ########## */
+            .magicMorningStar .header {position: relative; display: flex; align-items: center;}
+            .magicMorningStar .header-divider {width: 92%; height: 1px; margin: 4px auto 2px; background: linear-gradient(90deg, transparent, ${themeTextColor}, transparent); opacity: 0.75;}
+            .magicMorningStar .footer-divider {margin: 8px auto 2px;}
+            .magicMorningStar .logo {position: absolute; left: 50%; transform: translateX(-50%); max-width: calc(100% - 300px); min-height: 30px; margin: 0; overflow: hidden;
+                text-overflow: ellipsis; white-space: nowrap; line-height: 30px; font-weight: var(--font-weight-semibold); --color: var(--color-text-link);}
 
-                .magicMorningStar .logo {position: absolute; left: 50%; transform: translateX(-50%); max-width: calc(100% - 300px); min-height: 30px; margin: 0;
-                    overflow: hidden; text-overflow: ellipsis; white-space: nowrap; line-height: 30px; font-weight: var(--font-weight-semibold); --color: var(--color-text-link); }
+            /* ########## Gemeinsames Erscheinungsbild der runden Icon-Buttons ########## */
+            .magicMorningStar .action-bar .icon-button,
+            .magicMorningStar .quickCheckAutoToggle,
+            .magicMorningStar .checkpointAutoToggle {display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box; width: 64px; min-width: 64px; height: 64px; min-height: 64px;
+                margin: 1px; padding: 2px; overflow: hidden; border: 1px solid transparent; border-radius: 50%; background: transparent; color: inherit;
+                appearance: none; transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;}
+            .magicMorningStar .action-bar .icon-button img,
+            .magicMorningStar .quickCheckAutoToggle img,
+            .magicMorningStar .checkpointAutoToggle img {display: block; width: 58px; height: 58px; object-fit: contain; transition: transform 180ms ease, filter 180ms ease;}
+            .magicMorningStar .action-bar .icon-button:not(:disabled):hover,
+            .magicMorningStar .quickCheckAutoToggle:not(:disabled):hover,
+            .magicMorningStar .checkpointAutoToggle:not(:disabled):hover {border-color: rgba(145, 70, 255, 0.65); background: rgba(145, 70, 255, 0.18);
+                box-shadow: 0 0 10px rgba(145, 70, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3); backdrop-filter: blur(6px);
+                -webkit-backdrop-filter: blur(6px); transform: translateY(-1px) scale(1.08); cursor: pointer;}
+            .magicMorningStar .action-bar .icon-button:not(:disabled):hover img,
+            .magicMorningStar .quickCheckAutoToggle:not(:disabled):hover img,
+            .magicMorningStar .checkpointAutoToggle:not(:disabled):hover img {transform: scale(1.08); filter: brightness(1.08) saturate(1.08);}
+            .magicMorningStar .action-bar .icon-button:not(:disabled):active,
+            .magicMorningStar .quickCheckAutoToggle:not(:disabled):active,
+            .magicMorningStar .checkpointAutoToggle:not(:disabled):active {transform: translateY(0) scale(0.98);}
+            .magicMorningStar .action-bar .icon-button:focus-visible,
+            .magicMorningStar .quickCheckAutoToggle:focus-visible,
+            .magicMorningStar .checkpointAutoToggle:focus-visible {outline: 2px solid rgba(145, 70, 255, 0.9); outline-offset: 3px;}
 
-                .magicMorningStar .info-bar { display: flex; flex-direction: column; align-items: center; width: 100%; margin: 4px 0 8px; padding: 4px 8px 6px;
-                    box-sizing: border-box; text-align: center; }
+            /* ########## Mod-Menü-, Automatik- und Minimieren-Buttons im Header ########## */
+            .magicMorningStar .header .modMenuToggle,
+            .magicMorningStar .header .quickCheckAutoToggle,
+            .magicMorningStar .header .checkpointAutoToggle {display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+                width: 38px; min-width: 38px; height: 38px; min-height: 38px; margin: 1px; padding: 2px; overflow: hidden; border: 1px solid transparent; border-radius: 50%; background: transparent;
+                color: inherit; appearance: none; transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;}
+            .magicMorningStar .header .modMenuToggle img,
+            .magicMorningStar .header .quickCheckAutoToggle img,
+            .magicMorningStar .header .checkpointAutoToggle img {display: block; width: 36px; height: 36px; object-fit: contain; transition: transform 180ms ease, filter 180ms ease;}
+            .magicMorningStar .header .closeBtn {display: inline-flex; align-items: center; justify-content: center; box-sizing: border-box;
+                width: 32px; min-width: 32px; height: 32px; min-height: 32px; margin: 1px; padding: 2px; overflow: hidden; border: 1px solid transparent; border-radius: 50%;
+                background: transparent; color: inherit; appearance: none; transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;}
+            .magicMorningStar .header .closeBtn img {display: block; width: 26px; height: 26px; object-fit: contain; transition: transform 180ms ease, filter 180ms ease;}
+            .magicMorningStar .header .modMenuToggle:not(:disabled):hover,
+            .magicMorningStar .header .quickCheckAutoToggle:not(:disabled):hover,
+            .magicMorningStar .header .checkpointAutoToggle:not(:disabled):hover,
+            .magicMorningStar .header .closeBtn:not(:disabled):hover {border-color: rgba(145, 70, 255, 0.65); background: rgba(145, 70, 255, 0.18);
+                box-shadow: 0 0 10px rgba(145, 70, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3); backdrop-filter: blur(6px);
+            -webkit-backdrop-filter: blur(6px); transform: translateY(-1px) scale(1.08); cursor: pointer;}
+            .magicMorningStar .header .modMenuToggle:not(:disabled):hover img,
+            .magicMorningStar .header .quickCheckAutoToggle:not(:disabled):hover img,
+            .magicMorningStar .header .checkpointAutoToggle:not(:disabled):hover img,
+            .magicMorningStar .header .closeBtn:not(:disabled):hover img {transform: scale(1.08); filter: brightness(1.08) saturate(1.08);}
+            .magicMorningStar .header .modMenuToggle:not(:disabled):active,
+            .magicMorningStar .header .quickCheckAutoToggle:not(:disabled):active,
+            .magicMorningStar .header .checkpointAutoToggle:not(:disabled):active,
+            .magicMorningStar .header .closeBtn:not(:disabled):active {transform: translateY(0) scale(0.98);}
+            .magicMorningStar .header .modMenuToggle:focus-visible,
+            .magicMorningStar .header .quickCheckAutoToggle:focus-visible,
+            .magicMorningStar .header .checkpointAutoToggle:focus-visible,
+            .magicMorningStar .header .closeBtn:focus-visible {outline: 2px solid rgba(145, 70, 255, 0.9); outline-offset: 3px;}
 
-                .magicMorningStar .channel-name { color: ${themeTextColor}; font-size: 20px; font-weight: var(--font-weight-semibold);
-                    line-height: 1.3; letter-spacing: 0.2px; }
-                .magicMorningStar .moderator-name { color: ${themeTextColor}; font-size: 14px; font-weight: var(--font-weight-normal);
-                    line-height: 1.2; opacity: 0.85;}
+            /* ########## Header-Buttons ohne farbige Hover-Fläche ########## */
+            .magicMorningStar .header .modMenuToggle:not(:disabled):hover,
+            .magicMorningStar .header .quickCheckAutoToggle:not(:disabled):hover,
+            .magicMorningStar .header .checkpointAutoToggle:not(:disabled):hover,
+            .magicMorningStar .header .closeBtn:not(:disabled):hover {border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;}
 
-                .magicMorningStar #loadedList { color: var(--color-text-base); font-size: 9pt; line-height: 1.4; }
-                .magicMorningStar .list { min-height: 8em; max-height: 350px; padding: 8px; margin: 4px 0; overflow-y: auto;
-                    background-color: var(--color-background-body); color: var(--color-text-base);
-                    border: var(--border-width-default) solid var(--color-border-base);
-                    border-radius: var(--border-radius-medium); box-sizing: border-box; }
-                .magicMorningStar .list span { display: inline-block; font-weight: var(--font-weight-semibold); color: var(--color-text-base); }
-                .magicMorningStar .empty { padding: 2em; color: var(--color-text-base); text-align: center; opacity: 0.85; }
-                .magicMorningStar button { min-width: 30px; height: var(--button-size-default); margin: 1px; padding: 0 0.5em;
-                    border-radius: var(--border-radius-medium); background-color: var(--color-background-button-secondary-default);
-                    color: var(--color-text-button-secondary); font-size: var(--button-text-default);
-                    font-weight: var(--font-weight-semibold); text-align: center; }
-                .magicMorningStar button:disabled { opacity: 0.45; cursor: not-allowed; filter: grayscale(70%); }
-                .magicMorningStar button.ban,
-                .magicMorningStar button.banAll { background: #f44336; color: var(--color-text-button-primary); }
-                .magicMorningStar button.ban { min-width: 60px; }
-                .magicMorningStar button.banAll { min-width: 40px; }
-                .magicMorningStar button.unban,
-                .magicMorningStar button.unbanAll { background: #34ae0c; color: var(--color-text-button-primary); }
-                .magicMorningStar button.unban { min-width: 60px; }
-                .magicMorningStar button.unbanAll { min-width: 40px; }
-                /* Aktionszeile mit drei festen Bereichen */
-                .magicMorningStar .action-bar { display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
-                    align-items: center; width: 100%; padding: 10px 0; margin: 5px 0; gap: 8px; }
-                /* Linke, mittlere und rechte Buttongruppe */
-                .magicMorningStar .action-group { display: flex; align-items: center; min-width: 0; gap: 4px; }
-                .magicMorningStar .action-group-left { justify-content: flex-start; }
-                .magicMorningStar .action-group-center { justify-content: center; }
-                .magicMorningStar .action-group-right { justify-content: flex-end; }
-                /* Einheitliche Buttonbreiten innerhalb der Aktionszeile */
-                .magicMorningStar .action-bar button { flex: 0 0 auto; min-height: 32px; white-space: nowrap; }
-                /* Neutrale Navigation */
-                .magicMorningStar .action-bar .back { min-width: 78px; background: #5f6368; color: #ffffff; }
+            /* ########## Infoleiste mit Kanal, Moderator und geladener Liste ########## */
+            .magicMorningStar .info-bar {display: flex; flex-direction: column; align-items: center; width: 100%; margin: 4px 0 8px; padding: 4px 8px 6px; box-sizing: border-box; text-align: center;}
+            .magicMorningStar .channel-name {color: ${themeTextColor}; font-size: 20px; font-weight: var(--font-weight-semibold); line-height: 1.3; letter-spacing: 0.2px;}
+            .magicMorningStar .moderator-name {color: ${themeTextColor}; font-size: 14px; font-weight: var(--font-weight-normal); line-height: 1.2; opacity: 0.85;}
+            .magicMorningStar #loadedList {color: var(--color-text-base); font-size: 9pt; line-height: 1.4;}
 
-                /* Umschalter für automatische Quick Checks */
-                .magicMorningStar .quickCheckAutoToggle { width: 48px; min-width: 48px; height: 32px; min-height: 32px; margin-left: 4px; padding: 0;
-                    border: 1px solid transparent; background: transparent; color: var(--color-text-base); font-size: 11px; line-height: 1;}
-                .magicMorningStar .quickCheckAutoToggle.is-auto { color: #34ae0c;}
-                .magicMorningStar .quickCheckAutoToggle.is-off { color: #c0392b;}
-                .magicMorningStar .quickCheckAutoToggle.is-running { color: #f4d35e;}
-                .magicMorningStar .quickCheckAutoToggle:not(:disabled):hover { border-color: ${themeTextColor}; cursor: pointer;}
+            /* ########## Benutzerliste und Startbanner ########## */
+            .magicMorningStar .list {min-height: 8em; max-height: 350px; padding: 8px; margin: 4px 0; overflow-y: auto; background-color: var(--color-background-body); color: var(--color-text-base);
+                border: var(--border-width-default) solid var(--color-border-base); border-radius: var(--border-radius-medium); box-sizing: border-box;}
+            .magicMorningStar .list span {display: inline-block; font-weight: var(--font-weight-semibold); color: var(--color-text-base);}
+            .magicMorningStar .empty {padding: 2em; color: var(--color-text-base); text-align: center; opacity: 0.85;}
+            .magicMorningStar .list:has(#empty) {box-sizing: border-box; height: 350px; min-height: 350px; max-height: 350px; padding: 0; overflow: hidden;}
+            .magicMorningStar .list:has(#empty) > ul {box-sizing: border-box; width: 100%; height: 100%; margin: 0; padding: 0;list-style: none;}
+            .magicMorningStar .list #empty {display: flex; align-items: stretch; justify-content: center; box-sizing: border-box; width: 100%; height: 100%; min-height: 0; padding: 0; overflow: hidden;}
+            .magicMorningStar .list #empty img.toggleImport {display: block; width: auto; height: 100%; min-height: 0; max-width: 100%; max-height: none; object-fit: contain;}
 
-                .magicMorningStar .checkpointAutoToggle { width: 48px; min-width: 48px; height: 32px; min-height: 32px; margin-left: 4px; padding: 0;
-                    border: 1px solid transparent; background: transparent; color: var(--color-text-base); font-size: 11px; line-height: 1;}
-                .magicMorningStar .checkpointAutoToggle.is-auto { color: #34ae0c;}
-                .magicMorningStar .checkpointAutoToggle.is-off { color: #c0392b;}
-                .magicMorningStar .checkpointAutoToggle:not(:disabled):hover { border-color: ${themeTextColor}; cursor: pointer;}
+            /* ########## Aktionsbuttons neben den Listeneinträgen ########## */
+            .magicMorningStar .list li:not(.list-limit-info) {display: flex; align-items: center; gap: 1px;}
+            .magicMorningStar .list button.list-action-button {display: inline-flex; flex: 0 0 30px; align-items: center; justify-content: center; box-sizing: border-box;
+                width: 30px; min-width: 30px; height: 30px; min-height: 30px; margin: 0; padding: 3px; background: transparent; border-color: transparent; vertical-align: middle;}
+            .magicMorningStar .list button.list-action-button img {display: block; width: 28px; height: 28px; object-fit: contain;}
+            .magicMorningStar .list li:not(.list-limit-info) > span {margin-left: 4px;}
+            .magicMorningStar .list li > span > a {font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace; font-variant-ligatures: none;}
 
-                .magicMorningStar .list-button-row button.qmd-list-status { border: 2px solid rgba(255, 255, 255, 0.55);
-                    transition: background-color 160ms ease, border-color 160ms ease, filter 160ms ease; }
-                .magicMorningStar .list-button-row button.qmd-status-unknown { background: #6c757d !important; color: #ffffff !important; }
-                .magicMorningStar .list-button-row button.qmd-status-empty { background: #2878b5 !important; color: #ffffff !important; }
-                .magicMorningStar .list-button-row button.qmd-status-open { background: #c0392b !important; color: #ffffff !important; }
-                .magicMorningStar .list-button-row button.qmd-status-partial { background: #d99000 !important; color: #ffffff !important; }
-                .magicMorningStar .list-button-row button.qmd-status-complete { background: #218838 !important; color: #ffffff !important; }
-                .magicMorningStar .list-button-row button.qmd-status-error { background: #5b3f8c !important; color: #ffffff !important; }
+            /* ########## Listenstatus und Status-Buttons ########## */
+            .magicMorningStar .list-status {display: none; width: 100%; margin-top: 2px; margin-bottom: 6px; padding: 0 8px; box-sizing: border-box;
+                font-size: 9pt; line-height: 1.45; text-align: center; white-space: pre-line;}
+            .magicMorningStar .list-status.incomplete {color: #ff9a9a;}
+            .magicMorningStar .list-status.partial,
+            .magicMorningStar .list-status.running {color: #f4d35e;}
+            .magicMorningStar .list-status.complete {color: #9be7a1;}
+            .magicMorningStar .list-status.cancelled {color: #ffa500;}
+            .magicMorningStar .list-status-complete-message {font-size: 26px; font-weight: bold;}
+            .magicMorningStar .list-limit-info {padding: 12px; color: var(--color-hinted-grey-7); text-align: center; font-size: 0.9em; line-height: 1.4;}
+            .magicMorningStar .list-button-row {display: flex; justify-content: center; align-items: center;}
+            .magicMorningStar .list-button-row button {box-sizing: border-box; overflow: visible; text-overflow: clip; white-space: pre-line;
+                min-height: 40px; height: auto; padding: 4px 4px; font-size: 12px; line-height: 1.2; text-align: center;}
+            .magicMorningStar .list-button-row button.qmd-list-status {border: 2px solid rgba(255, 255, 255, 0.55); transition: background-color 160ms ease, border-color 160ms ease, filter 160ms ease;}
+            .magicMorningStar .list-button-row button.qmd-status-unknown {background: #6c757d !important; color: #ffffff !important;}
+            .magicMorningStar .list-button-row button.qmd-status-empty {background: #2878b5 !important; color: #ffffff !important;}
+            .magicMorningStar .list-button-row button.qmd-status-open {background: #c0392b !important; color: #ffffff !important;}
+            .magicMorningStar .list-button-row button.qmd-status-partial {background: #d99000 !important; color: #ffffff !important;}
+            .magicMorningStar .list-button-row button.qmd-status-complete {background: #218838 !important; color: #ffffff !important;}
+            .magicMorningStar .list-button-row button.qmd-status-error {background: #5b3f8c !important; color: #ffffff !important;}
 
-                /* Cache und externe Werkzeuge */
-                .magicMorningStar .action-bar .commanderRoot,
-                .magicMorningStar .action-bar .chatstats,
-                .magicMorningStar .action-bar .nightBot,
-                .magicMorningStar .action-bar .fossabot,
-                .magicMorningStar .action-bar .mooBot,
-                .magicMorningStar .action-bar .streamelements,
-                .magicMorningStar .action-bar .streamlabs {
-                    position: relative; display: inline-flex; align-items: center; justify-content: center;
-                    width: 50px; min-width: 50px; height: 50px; min-height: 50px; padding: 3px; border: 1px solid transparent; border-radius: 50%;
-                    background: transparent; color: inherit; box-sizing: border-box; overflow: hidden; appearance: none;
-                    transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease; }
+            /* ########## Grundstil für Buttons und Aktionszustände ########## */
+            .magicMorningStar button {min-width: 30px; height: var(--button-size-default); margin: 1px; padding: 0 0.5em; border-radius: var(--border-radius-medium);
+                background-color: var(--color-background-button-secondary-default);
+                color: var(--color-text-button-secondary); font-size: var(--button-text-default); font-weight: var(--font-weight-semibold); text-align: center;}
+            .magicMorningStar button:disabled {opacity: 0.45; cursor: not-allowed; filter: grayscale(70%);}
+            .magicMorningStar button.ban,
+            .magicMorningStar button.banAll {background: #f44336; color: var(--color-text-button-primary);}
+            .magicMorningStar button.ban {min-width: 60px;}
+            .magicMorningStar button.banAll {min-width: 40px;}
+            .magicMorningStar button.unban,
+            .magicMorningStar button.unbanAll {background: #34ae0c; color: var(--color-text-button-primary);}
+            .magicMorningStar button.unban {min-width: 60px;}
+            .magicMorningStar button.unbanAll {min-width: 40px;}
 
-                .magicMorningStar .action-bar .commanderRoot img,
-                .magicMorningStar .action-bar .chatstats img,
-                .magicMorningStar .action-bar .nightBot img,
-                .magicMorningStar .action-bar .fossabot img,
-                .magicMorningStar .action-bar .mooBot img,
-                .magicMorningStar .action-bar .streamelements img,
-                .magicMorningStar .action-bar .streamlabs img {
-                    display: block; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; transition: transform 180ms ease, filter 180ms ease; }
+            /* ########## Aktionszeile und ihre drei Gruppen ########## */
+            .magicMorningStar .action-bar {display: grid; grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr); align-items: center; width: 100%; padding: 10px 0; margin: 5px 0; gap: 8px;}
+            .magicMorningStar .action-group {display: flex; align-items: center; min-width: 0; gap: 4px;}
+            .magicMorningStar .action-group-left {justify-content: flex-start;}
+            .magicMorningStar .action-group-center {justify-content: center;}
+            .magicMorningStar .action-group-right {justify-content: flex-end;}
+            .magicMorningStar .action-bar button {flex: 0 0 auto; min-height: 32px; white-space: nowrap;}
+            .magicMorningStar .action-bar button:not(:disabled):hover {cursor: pointer;}
+            .magicMorningStar .action-bar button:not(:disabled):active {filter: brightness(0.95); transform: translateY(0);}
+            .magicMorningStar .action-bar .back {min-width: 78px; background: transparent; color: #ffffff;}
+            .magicMorningStar .action-bar .cancelAction {min-width: 64px; background: transparent; color: #ffffff;}
+            .magicMorningStar .action-bar .cancelAction[hidden] {display: none;}
+            .magicMorningStar .action-bar .unbanAll {min-width: 48px; background: transparent; color: #ffffff;}
+            .magicMorningStar .action-bar .banAll {min-width: 48px; background: transparent; color: #ffffff;}
 
-                .magicMorningStar .action-bar .commanderRoot:not(:disabled):hover,
-                .magicMorningStar .action-bar .chatstats:not(:disabled):hover,
-                .magicMorningStar .action-bar .nightBot:not(:disabled):hover,
-                .magicMorningStar .action-bar .fossabot:not(:disabled):hover,
-                .magicMorningStar .action-bar .mooBot:not(:disabled):hover,
-                .magicMorningStar .action-bar .streamelements:not(:disabled):hover,
-                .magicMorningStar .action-bar .streamlabs:not(:disabled):hover {
-                    background: rgba(145, 70, 255, 0.18); border-color: rgba(145, 70, 255, 0.65);
-                    box-shadow: 0 0 10px rgba(145, 70, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3);
-                    backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transform: translateY(-1px) scale(1.03); }
+            /* ########## Hover-Hervorhebung der Sammelaktionen ########## */
+            .magicMorningStar .action-bar .banAll:not(:disabled):hover {border: 3px solid rgba(244, 67, 54, 0.95); background: rgba(244, 67, 54, 0.16);
+                box-shadow: 0 0 12px rgba(244, 67, 54, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.3);}
+            .magicMorningStar .action-bar .unbanAll:not(:disabled):hover {border: 3px solid rgba(52, 174, 12, 0.95); background: rgba(52, 174, 12, 0.16);
+                box-shadow: 0 0 12px rgba(52, 174, 12, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.3);}
+            .magicMorningStar .action-bar .cancelAction:not(:disabled):hover {border: 3px solid rgba(244, 211, 94, 0.95); background: rgba(244, 211, 94, 0.16);
+                box-shadow: 0 0 12px rgba(244, 211, 94, 0.65), inset 0 1px 1px rgba(255, 255, 255, 0.3);}
 
-                .magicMorningStar .action-bar .commanderRoot:not(:disabled):hover img,
-                .magicMorningStar .action-bar .chatstats:not(:disabled):hover img,
-                .magicMorningStar .action-bar .nightBot:not(:disabled):hover img,
-                .magicMorningStar .action-bar .fossabot:not(:disabled):hover img,
-                .magicMorningStar .action-bar .mooBot:not(:disabled):hover img,
-                .magicMorningStar .action-bar .streamelements:not(:disabled):hover img,
-                .magicMorningStar .action-bar .streamlabs:not(:disabled):hover img {
-                    transform: scale(1.04); filter: brightness(1.08) saturate(1.08); }
+            /* ########## Externe Werkzeuge: runde Bildbuttons ########## */
+            .magicMorningStar .action-bar .commanderRoot,
+            .magicMorningStar .action-bar .chatstats,
+            .magicMorningStar .action-bar .nightBot,
+            .magicMorningStar .action-bar .fossabot,
+            .magicMorningStar .action-bar .mooBot,
+            .magicMorningStar .action-bar .streamelements,
+            .magicMorningStar .action-bar .streamlabs {position: relative; display: inline-flex; align-items: center; justify-content: center; width: 50px; min-width: 50px; height: 50px; min-height: 50px;
+                padding: 3px; border: 1px solid transparent; border-radius: 50%; background: transparent; color: inherit; box-sizing: border-box;
+                overflow: hidden; appearance: none; transition: background-color 180ms ease, border-color 180ms ease, box-shadow 180ms ease, transform 180ms ease;}
+            .magicMorningStar .action-bar .commanderRoot img,
+            .magicMorningStar .action-bar .chatstats img,
+            .magicMorningStar .action-bar .nightBot img,
+            .magicMorningStar .action-bar .fossabot img,
+            .magicMorningStar .action-bar .mooBot img,
+            .magicMorningStar .action-bar .streamelements img,
+            .magicMorningStar .action-bar .streamlabs img {display: block; width: 42px; height: 42px; border-radius: 50%; object-fit: cover; transition: transform 180ms ease, filter 180ms ease;}
+            .magicMorningStar .action-bar .commanderRoot:not(:disabled):hover,
+            .magicMorningStar .action-bar .chatstats:not(:disabled):hover,
+            .magicMorningStar .action-bar .nightBot:not(:disabled):hover,
+            .magicMorningStar .action-bar .fossabot:not(:disabled):hover,
+            .magicMorningStar .action-bar .mooBot:not(:disabled):hover,
+            .magicMorningStar .action-bar .streamelements:not(:disabled):hover,
+            .magicMorningStar .action-bar .streamlabs:not(:disabled):hover {background: rgba(145, 70, 255, 0.18); border-color: rgba(145, 70, 255, 0.65);
+                box-shadow: 0 0 10px rgba(145, 70, 255, 0.35), inset 0 1px 1px rgba(255, 255, 255, 0.3); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); transform: translateY(-1px) scale(1.03);}
+            .magicMorningStar .action-bar .commanderRoot:not(:disabled):hover img,
+            .magicMorningStar .action-bar .chatstats:not(:disabled):hover img,
+            .magicMorningStar .action-bar .nightBot:not(:disabled):hover img,
+            .magicMorningStar .action-bar .fossabot:not(:disabled):hover img,
+            .magicMorningStar .action-bar .mooBot:not(:disabled):hover img,
+            .magicMorningStar .action-bar .streamelements:not(:disabled):hover img,
+            .magicMorningStar .action-bar .streamlabs:not(:disabled):hover img {transform: scale(1.04); filter: brightness(1.08) saturate(1.08);}
+            .magicMorningStar .action-bar .commanderRoot:not(:disabled):active,
+            .magicMorningStar .action-bar .chatstats:not(:disabled):active,
+            .magicMorningStar .action-bar .nightBot:not(:disabled):active,
+            .magicMorningStar .action-bar .fossabot:not(:disabled):active,
+            .magicMorningStar .action-bar .mooBot:not(:disabled):active,
+            .magicMorningStar .action-bar .streamelements:not(:disabled):active,
+            .magicMorningStar .action-bar .streamlabs:not(:disabled):active {transform: translateY(0) scale(0.98);}
+            .magicMorningStar .action-bar .commanderRoot:focus-visible,
+            .magicMorningStar .action-bar .chatstats:focus-visible,
+            .magicMorningStar .action-bar .nightBot:focus-visible,
+            .magicMorningStar .action-bar .fossabot:focus-visible,
+            .magicMorningStar .action-bar .mooBot:focus-visible,
+            .magicMorningStar .action-bar .streamelements:focus-visible,
+            .magicMorningStar .action-bar .streamlabs:focus-visible {outline: 2px solid rgba(145, 70, 255, 0.9); outline-offset: 3px;}
 
-                .magicMorningStar .action-bar .commanderRoot:not(:disabled):active,
-                .magicMorningStar .action-bar .chatstats:not(:disabled):active,
-                .magicMorningStar .action-bar .nightBot:not(:disabled):active,
-                .magicMorningStar .action-bar .fossabot:not(:disabled):active,
-                .magicMorningStar .action-bar .mooBot:not(:disabled):active,
-                .magicMorningStar .action-bar .streamelements:not(:disabled):active,
-                .magicMorningStar .action-bar .streamlabs:not(:disabled):active {
-                    transform: translateY(0) scale(0.98); }
+            /* ########## Automatik-Buttons und ihre Zustandsfarben ########## */
+            .magicMorningStar .quickCheckAutoToggle {width: 48px; min-width: 48px; height: 32px; min-height: 32px; margin-left: 4px; padding: 0;
+                border: 1px solid transparent; background: transparent; color: var(--color-text-base); font-size: 11px; line-height: 1;}
+            .magicMorningStar .quickCheckAutoToggle.is-auto,
+            .magicMorningStar .checkpointAutoToggle.is-auto {color: #34ae0c;}
+            .magicMorningStar .quickCheckAutoToggle.is-off,
+            .magicMorningStar .checkpointAutoToggle.is-off {color: #c0392b;}
+            .magicMorningStar .quickCheckAutoToggle.is-running {color: #f4d35e;}
+            .magicMorningStar .quickCheckAutoToggle:not(:disabled):hover,
+            .magicMorningStar .checkpointAutoToggle:not(:disabled):hover {border-color: ${themeTextColor}; cursor: pointer;}
+            .magicMorningStar .checkpointAutoToggle {width: 48px; min-width: 48px; height: 32px; min-height: 32px; margin-left: 4px; padding: 0;
+                border: 1px solid transparent; background: transparent; color: var(--color-text-base); font-size: 11px; line-height: 1;}
 
-                .magicMorningStar .action-bar .commanderRoot:focus-visible,
-                .magicMorningStar .action-bar .chatstats:focus-visible,
-                .magicMorningStar .action-bar .nightBot:focus-visible,
-                .magicMorningStar .action-bar .fossabot:focus-visible,
-                .magicMorningStar .action-bar .mooBot:focus-visible,
-                .magicMorningStar .action-bar .streamelements:focus-visible,
-                .magicMorningStar .action-bar .streamlabs:focus-visible {
-                    outline: 2px solid rgba(145, 70, 255, 0.9); outline-offset: 3px; }
-                /* Listenaktionen */
-                .magicMorningStar .action-bar .cancelAction { min-width: 92px; background: #8f1d1d; color: #ffffff;}
-                .magicMorningStar .action-bar .unbanAll { min-width: 48px; background: #34ae0c; color: #ffffff;}
-                .magicMorningStar .action-bar .banAll { min-width: 48px; background: #f44336; color: #ffffff;}
-                /* Einheitliches Hover-Verhalten */
-                .magicMorningStar .action-bar button:not(:disabled):hover { cursor: pointer;}
-                .magicMorningStar .action-bar button:not(:disabled):active { filter: brightness(0.95); transform: translateY(0); }
-                .magicMorningStar .action-bar .storageAction {min-width: 52px; min-height: 32px; padding: 0 6px; background: #5f6368; color: #ffffff; font-size: 11px;}
-                .magicMorningStar .action-bar .storageAction:not(:disabled):hover {cursor: pointer; filter: brightness(1.12);}
-                .magicMorningStar .action-bar .storageAction[hidden] {display: none;}
-                .magicMorningStar .import { min-height: 20px; padding: 3px; background: var(--color-background-body);
-                    border: var(--border-width-default) solid var(--color-border-base); }
-                .magicMorningStar textarea { width: 100%; min-height: 8em; padding: 0.5em; background: var(--color-background-base);
-                    color: var(--color-text-base); font-size: 10pt; }
-                .magicMorningStar .footer { display: block; width: 100%; margin-top: 6px; padding-top: 4px;
-                    font-size: 7pt; line-height: 1.4; text-align: center; }
-                .magicMorningStar .list-status { display: none; width: 100%; margin-top: 2px; margin-bottom: 6px; padding: 0 8px;
-                    box-sizing: border-box; font-size: 9pt; line-height: 1.45; text-align: center; white-space: pre-line; }
-                .magicMorningStar .list-limit-info { padding: 12px; color: var(--color-hinted-grey-7);
-                    text-align: center; font-size: 0.9em; line-height: 1.4; }
-                .magicMorningStar .list-status.incomplete {color: #ff9a9a;}
-                .magicMorningStar .list-status.partial {color: #f4d35e;}
-                .magicMorningStar .list-status.complete {color: #9be7a1;}
-                .magicMorningStar .list-status-complete-message { font-size: 26px; font-weight: bold; }
-                .magicMorningStar .list-status.running {color: #f4d35e;}
-                .magicMorningStar .list-status.cancelled {color: #ffa500;}
-                .magicMorningStar .list-button-row { display: flex; justify-content: center; align-items: center; }
-                .magicMorningStar .list-button-row button { box-sizing: border-box; overflow: visible; text-overflow: clip; white-space: pre-line;
-                    min-height: 40px; height: auto; padding: 4px 4px; font-size: 12px; line-height: 1.2; text-align: center;
-                }
-            </style>
-            <div class="header">
-                <span class="handle"></span>
-                <!-- Umschalter für die Sichtbarkeit des Mod-Menüs -->
-                <button class="modMenuToggle" type="button" title="Mod-Menü ein- oder ausblenden" aria-label="Mod-Menü ein- oder ausblenden" style="display: inline-flex;" >
-                    <img class="modMenuToggleImage" src="${isModMenuVisible ? modMenuOnImage : modMenuOffImage}"
-                        title="Mod-Menü ein- oder ausblenden" alt="Mod-Menü" width="32" height="32" >
-                </button>
-                <!-- Umschalter für automatische Quick Checks -->
-                <button class="quickCheckAutoToggle" type="button" title="Automatische Quick Checks ein- oder ausschalten" aria-label="Automatische Quick Checks ein- oder ausschalten" style="display: inline-flex;" >
-                    <span class="quickCheckAutoToggleSymbol" aria-hidden="true"></span>
-                </button>
+            /* ########## Importbereich, Textfeld und Datenverwaltung ########## */
+            .magicMorningStar .import {min-height: 20px; padding: 3px; background: var(--color-background-body); border: var(--border-width-default) solid var(--color-border-base);}
+            .magicMorningStar textarea {width: 100%; min-height: 8em; padding: 0.5em; background: var(--color-background-base); color: var(--color-text-base); font-size: 10pt;}
+            .magicMorningStar .action-bar .storageAction {min-width: 52px; min-height: 32px; padding: 0 6px; background: transparent; color: #ffffff; font-size: 11px;}
+            .magicMorningStar .action-bar .storageAction:not(:disabled):hover {cursor: pointer; filter: brightness(1.12);}
+            .magicMorningStar .action-bar .storageAction[hidden] {display: none;}
+            .magicMorningStar .action-bar .back.icon-button:not(:disabled):hover,
+            .magicMorningStar .action-bar .exportDataBtn.icon-button:not(:disabled):hover,
+            .magicMorningStar .action-bar .importDataBtn.icon-button:not(:disabled):hover { border-color: transparent; background: transparent; box-shadow: none; backdrop-filter: none; -webkit-backdrop-filter: none;}
 
-                <span style="flex-grow: 1;"></span>
-                <!-- Repository-Link und Tool-Titel -->
-                <h5 id="header" class="logo">
-                    <a href="https://github.com/QueerModsDACH/MagicCleaningTool" target="_blank" rel="noopener noreferrer"
-                        style="color: ${themeTextColor};" title="Zum QueerModsDACH Repository" >
-                        Magic Cleaning Tool&nbsp;&nbsp;
-                        <img src="${activateImage}" alt="Repository öffnen" width="18" height="18" style="vertical-align: middle;" >
-                        &nbsp;&nbsp;for a little better World
-                    </a>
-                </h5>
-                <span style="flex-grow: 1;"></span>
-                <!-- Fenster schließen beziehungsweise minimieren -->
-                <button class="closeBtn" type="button" title="Tool minimieren" aria-label="Tool minimieren" >
-                    <img src="${minimierenImage}" alt="Tool minimieren" width="18" height="18" >
-                </button>
-            </div>
+            /* ########## Fußzeile ########## */
+            .magicMorningStar .footer {display: block; width: 100%; margin-top: 6px; padding-top: 4px; font-size: 7pt; line-height: 1.4; text-align: center;}
+        </style>
 
-            <div class="header-divider"></div>
-
-            <!-- Informationsbereich unterhalb des Headers -->
-            <div class="info-bar" aria-live="polite">
-                <div id="channelName" class="channel-name"></div>
-                <div id="moderatorName" class="moderator-name"></div>
-                <a id="loadedList" href="#" target="_blank" rel="noopener noreferrer" style="display: none;" title="Geladene Liste anzeigen" ></a>
-            </div>
-
-            <!-- Importbereich -->
-            <div id="import" class="import" style="display: none;">
-                <input id="importDataFile" type="file" accept="application/json,.json" style="display: none;">
-                <textarea id="textfield" placeholder="für separaten bann, hier ein Benutzername pro Zeile einfügen" ></textarea>
-                <div style="text-align: right;">
-                    <button class="importBtn" type="button" title="Benutzer zur Liste hinzufügen"
-                        style="width: 32%; font-size: 12px; margin-right: 16px; margin-bottom: 16px;" >
-                        &#8627; Benutzername(n) Hinzufügen
-                    </button>
-                </div>
-                <!-- Zentral erzeugte Listenbuttons 01 bis 16 -->
-                ${listButtonsHtml}
-                <div style=" display: flex; align-items: center; gap: 8px; margin-left: 16px; margin-top: 16px; text-align: left; font-size: 12px;" >
-                    <label for="banReason">Banngrund:</label>
-                    <input type="text" id="banReason" style="width: 66%;" placeholder=" Hier OPTIONAL einen eigenen Bann-Grund angeben" >
-                </div>
-            </div>
-            <!-- Hauptbereich und Benutzerliste -->
-            <div class="body">
-                <div class="list"></div>
-            </div>
-            <!-- Aktionszeile -->
-            <div id="buttons" class="action-bar">
-                <!-- Linke Gruppe: Navigation -->
-                <div class="action-group action-group-left">
-                    <button class="back" type="button" title="Zurück" aria-label="Zurück" >
-                        &#8592; zurück
-                    </button>
-                    <button class="checkpointAutoToggle" type="button" title="Automatische Checkpoints ein- oder ausschalten" aria-label="Automatische Checkpoints ein- oder ausschalten" hidden>
-                        <span class="checkpointAutoToggleSymbol" aria-hidden="true"></span>
-                    </button>
-                </div>
-                <!-- Mittlere Gruppe: externe Werkzeuge -->
-                <div class="action-group action-group-center">
-                        <button class="commanderRoot" type="button" title="Öffnet CommanderRoot" aria-label="CommanderRoot öffnen">
-                            <img src="${buttonCommanderRootImage}" alt="" width="42" height="42" aria-hidden="true">
-                        </button>
-                        <button class="chatstats" type="button" title="Öffnet SullyGnome-Kanalstatistiken" aria-label="SullyGnome-Kanalstatistiken öffnen">
-                            <img src="${buttonSullyGnomeImage}" alt="" width="42" height="42" aria-hidden="true">
-                        </button>
-                        <button class="nightBot" type="button" title="Öffnet NightBot" aria-label="NightBot öffnen">
-                            <img src="${buttonNightBotImage}" alt="" width="42" height="42" aria-hidden="true">
-                        </button>
-                        <button class="fossabot" type="button" title="Öffnet FOSSABOT" aria-label="FOSSABOT öffnen">
-                            <img src="${buttonFossabotImage}" alt="" width="42" height="42" aria-hidden="true">
-                        </button>
-                        <button class="mooBot" type="button" title="Öffnet MooBot" aria-label="MooBot öffnen">
-                            <img src="${buttonMooBotImage}" alt="" width="42" height="42" aria-hidden="true">
-                        </button>
-                        <button class="streamelements" type="button" title="Öffnet StreamElements" aria-label="StreamElements öffnen">
-                            <img src="${buttonStreamElementsImage}" alt="" width="42" height="42" aria-hidden="true">
-                        </button>
-                        <button class="streamlabs" type="button" title="Öffnet Streamlabs" aria-label="Streamlabs öffnen">
-                            <img src="${buttonStreamlabsImage}" alt="" width="42" height="42" aria-hidden="true">
-                        </button>
-                </div>
-
-                <!-- Rechte Gruppe: Listenaktionen und Datenverwaltung -->
-                <div class="action-group action-group-right">
-                    <button class="cancelAction" type="button" title="Keine weiteren Aktionen ausführen" aria-label="Laufende Sammelaktion abbrechen" hidden>
-                        &#x2715; Abbrechen
-                    </button>
-                    <button class="exportDataBtn storageAction" type="button" title="Alle Tool-Daten als Datei exportieren" aria-label="Tool-Daten exportieren" hidden>
-                        &#8679; export
-                    </button>
-                    <button class="importDataBtn storageAction" type="button" title="Tool-Daten aus einer Exportdatei importieren" aria-label="Tool-Daten importieren" hidden>
-                        &#8681; import
-                    </button>
-                    <button class="unbanAll" type="button" title="Alle auf der Liste entbannen" aria-label="Alle auf der Liste entbannen">
-                        &#128519;
-                    </button>
-                    <button class="banAll" type="button" title="Alle auf der Liste bannen" aria-label="Alle auf der Liste bannen">
-                        &#128121;
-                    </button>
-                </div>
-
-            </div>
-            <!-- Status der aktuell geladenen Liste -->
-            <div id="listStatus" class="list-status" aria-live="polite"
-            ></div>
-
-            <div class="header-divider footer-divider"></div>
-
-            <!-- Footer mit Versionsnummer -->
-            <div id="footer" class="footer">
-                <a id="manupdate" href="https://github.com/QueerModsDACH/MagicCleaningTool/raw/main/MagicCleaningTool.user.js"
-                    title="Aktuelle Version installieren" >
-                    ${updateText}
+        <!-- ########## Kopfbereich mit Schaltern, Titel und Minimieren-Button ########## -->
+        <div class="header">
+            <span class="handle"></span>
+            <button class="modMenuToggle" type="button" title="Mod-Menü ein- oder ausblenden" aria-label="Mod-Menü ein- oder ausblenden" style="display: inline-flex;">
+                <img class="modMenuToggleImage" src="${isModMenuVisible ? modMenuOnImage : modMenuOffImage}" title="Mod-Menü ein- oder ausblenden" alt="Mod-Menü" width="32" height="32">
+            </button>
+            <button class="quickCheckAutoToggle" type="button" title="Automatische Quick Checks ein- oder ausschalten" aria-label="Automatische Quick Checks ein- oder ausschalten" style="display: inline-flex;">
+                <img class="quickCheckAutoToggleImage" src="${buttonQuickCheckAutoImage}" alt="" aria-hidden="true">
+            </button>
+            <button class="checkpointAutoToggle" type="button" title="Automatische Checkpoints ein- oder ausschalten" aria-label="Automatische Checkpoints ein- oder ausschalten" hidden>
+                <img class="checkpointAutoToggleImage" src="${buttonCheckpointAutoImage}" alt="" aria-hidden="true">
+            </button>
+            <span style="flex-grow: 1;"></span>
+            <h5 id="header" class="logo">
+                <a href="https://github.com/QueerModsDACH/MagicCleaningTool" target="_blank" rel="noopener noreferrer" style="color: ${themeTextColor};" title="Zum QueerModsDACH Repository">
+                    Magic Cleaning Tool&nbsp;&nbsp;
+                    <img src="${activateImage}" alt="Repository öffnen" width="18" height="18" style="vertical-align: middle;">
+                    &nbsp;&nbsp;for a little better World
                 </a>
-                &nbsp;-&nbsp;
-                ${myVersion}
+            </h5>
+            <span style="flex-grow: 1;"></span>
+            <button class="closeBtn" type="button" title="Tool minimieren" aria-label="Tool minimieren">
+                <img src="${minimierenImage}" alt="Tool minimieren" width="18" height="18">
+            </button>
+        </div>
+        <div class="header-divider"></div>
+
+        <!-- ########## Informationen zu Kanal, Moderator und geladener Liste ########## -->
+        <div class="info-bar" aria-live="polite">
+            <div id="channelName" class="channel-name"></div>
+            <div id="moderatorName" class="moderator-name"></div>
+            <a id="loadedList" href="#" target="_blank" rel="noopener noreferrer" style="display: none;" title="Geladene Liste anzeigen"></a>
+        </div>
+
+        <!-- ########## Importfeld, Listenbuttons und optionaler Bann-Grund ########## -->
+        <div id="import" class="import" style="display: none;">
+            <input id="importDataFile" type="file" accept="application/json,.json" style="display: none;">
+            <textarea id="textfield" placeholder="für separaten bann, hier ein Benutzername pro Zeile einfügen"></textarea>
+            <div style="text-align: right;">
+                <button class="importBtn" type="button" title="Benutzer zur Liste hinzufügen" style="width: 32%; font-size: 12px; margin-right: 16px; margin-bottom: 16px;">
+                    &#8627; Benutzername(n) Hinzufügen
+                </button>
+            </div>
+
+            <!-- ########## Zentral erzeugte Listenbuttons 01 bis 16 ########## -->
+            ${listButtonsHtml}
+            <div style="display: flex; align-items: center; gap: 8px; margin-left: 16px; margin-top: 16px; text-align: left; font-size: 12px;">
+                <label for="banReason">Banngrund:</label>
+                <input type="text" id="banReason" style="width: 66%;" placeholder=" Hier OPTIONAL einen eigenen Bann-Grund angeben">
             </div>
         </div>
+
+        <!-- ########## Hauptbereich mit Benutzerliste ########## -->
+        <div class="body">
+            <div class="list"></div>
+        </div>
+
+        <!-- ########## Aktionszeile: Navigation, externe Werkzeuge und Listenaktionen ########## -->
+        <div id="buttons" class="action-bar">
+            <!-- Linke Gruppe: Navigation -->
+            <div class="action-group action-group-left">
+                <button class="back icon-button" type="button" title="Zurück" aria-label="Zurück">
+                    <img src="${buttonBackImage}" alt="" aria-hidden="true">
+                </button>
+            </div>
+
+            <!-- ########## Mittlere Gruppe: externe Werkzeuge ########## -->
+            <div class="action-group action-group-center">
+                <button class="commanderRoot" type="button" title="Öffnet CommanderRoot" aria-label="CommanderRoot öffnen">
+                    <img src="${buttonCommanderRootImage}" alt="" width="42" height="42" aria-hidden="true">
+                </button>
+                <button class="chatstats" type="button" title="Öffnet SullyGnome-Kanalstatistiken" aria-label="SullyGnome-Kanalstatistiken öffnen">
+                    <img src="${buttonSullyGnomeImage}" alt="" width="42" height="42" aria-hidden="true">
+                </button>
+                <button class="nightBot" type="button" title="Öffnet NightBot" aria-label="NightBot öffnen">
+                    <img src="${buttonNightBotImage}" alt="" width="42" height="42" aria-hidden="true">
+                </button>
+                <button class="fossabot" type="button" title="Öffnet FOSSABOT" aria-label="FOSSABOT öffnen">
+                    <img src="${buttonFossabotImage}" alt="" width="42" height="42" aria-hidden="true">
+                </button>
+                <button class="mooBot" type="button" title="Öffnet MooBot" aria-label="MooBot öffnen">
+                    <img src="${buttonMooBotImage}" alt="" width="42" height="42" aria-hidden="true">
+                </button>
+                <button class="streamelements" type="button" title="Öffnet StreamElements" aria-label="StreamElements öffnen">
+                    <img src="${buttonStreamElementsImage}" alt="" width="42" height="42" aria-hidden="true">
+                </button>
+                <button class="streamlabs" type="button" title="Öffnet Streamlabs" aria-label="Streamlabs öffnen">
+                    <img src="${buttonStreamlabsImage}" alt="" width="42" height="42" aria-hidden="true">
+                </button>
+            </div>
+
+            <!-- ########## Rechte Gruppe: Listenaktionen und Datenverwaltung ########## -->
+            <div class="action-group action-group-right">
+                <button class="cancelAction icon-button" type="button" title="Keine weiteren Aktionen ausführen" aria-label="Laufende Sammelaktion abbrechen" hidden>
+                    <img src="${buttonCancelImage}" alt="" aria-hidden="true">
+                </button>
+                <button class="exportDataBtn storageAction icon-button" type="button" title="Alle Tool-Daten als Datei exportieren" aria-label="Tool-Daten exportieren" hidden>
+                    <img src="${buttonExportImage}" alt="" aria-hidden="true">
+                </button>
+                <button class="importDataBtn storageAction icon-button" type="button" title="Tool-Daten aus einer Exportdatei importieren" aria-label="Tool-Daten importieren" hidden>
+                    <img src="${buttonImportImage}" alt="" aria-hidden="true">
+                </button>
+                <button class="unbanAll icon-button" type="button" title="Alle auf der Liste entbannen" aria-label="Alle auf der Liste entbannen">
+                    <img src="${buttonUnbanAllImage}" alt="" aria-hidden="true">
+                </button>
+                <button class="banAll icon-button" type="button" title="Alle auf der Liste bannen" aria-label="Alle auf der Liste bannen">
+                    <img src="${buttonBanAllImage}" alt="" aria-hidden="true">
+                </button>
+            </div>
+        </div>
+
+        <!-- ########## Status der aktuell geladenen Liste ########## -->
+        <div id="listStatus" class="list-status" aria-live="polite"></div>
+        <div class="header-divider footer-divider"></div>
+
+        <!-- ########## Footer mit Versionsnummer und Update-Link ########## -->
+        <div id="footer" class="footer">
+            <a id="manupdate" href="https://github.com/QueerModsDACH/MagicCleaningTool/raw/main/MagicCleaningTool.user.js" title="Aktuelle Version installieren"> ${updateText} </a>
+            &nbsp;-&nbsp;
+            ${myVersion}
+        </div>
+    </div>
     `;
     // ##### JAVASCRIPT: MODAL UND TOOL-CONTAINER ERSTELLEN #######################
     const d = document.createElement('div');
@@ -2321,34 +2301,31 @@
     // Aktualisiert die Anzeige und Beschriftung des Quick-Check-Automatikschalters.
     function updateQuickCheckAutoToggle() {
         const button = d.querySelector('.quickCheckAutoToggle');
-        const symbol = d.querySelector('.quickCheckAutoToggleSymbol');
-        if (!button || !symbol) {
+        const image = d.querySelector('.quickCheckAutoToggleImage');
+        if (!button || !image) {
             return;
         }
         const isRunning = quickCheckPromise !== null;
         button.classList.toggle('is-auto', isQuickCheckAuto);
         button.classList.toggle('is-off', !isQuickCheckAuto);
         button.classList.toggle('is-running', isRunning);
-        symbol.textContent = isRunning
-            ? 'Qc Läuft'
+        image.src = isRunning
+            ? buttonQuickCheckRunningImage
             : isQuickCheckAuto
-                ? 'Qc Auto'
-                : 'Qc Aus';
+                ? buttonQuickCheckAutoImage
+                : buttonQuickCheckOffImage;
         const title = isRunning
             ? 'Quick Check läuft'
             : isQuickCheckAuto
                 ? 'Automatische Quick Checks ausschalten'
                 : 'Automatische Quick Checks einschalten';
         button.title = title;
-        button.setAttribute(
-            'aria-label',
-            title
-        );
+        button.setAttribute('aria-label', title);
     }
     function updateCheckpointAutoToggle() {
         const button = d.querySelector('.checkpointAutoToggle');
-        const symbol = d.querySelector('.checkpointAutoToggleSymbol');
-        if (!button || !symbol) {
+        const image = d.querySelector('.checkpointAutoToggleImage');
+        if (!button || !image) {
             return;
         }
         button.disabled = !checkpointSettingReady;
@@ -2358,12 +2335,20 @@
         );
         button.classList.toggle('is-auto', isCheckpointAuto);
         button.classList.toggle('is-off', !isCheckpointAuto);
-        symbol.textContent = isCheckpointAuto
-            ? 'Cp Auto'
-            : 'Cp Aus';
-        const title = isCheckpointAuto
-            ? 'Automatische Checkpoints ausschalten'
-            : 'Automatische Checkpoints einschalten';
+        const isBeingCreated = Boolean(
+            activeBulkAction &&
+            activeBulkAction.isCheckpointPause
+        );
+        image.src = isBeingCreated
+            ? buttonCheckpointIsBeingCreatedImage
+            : isCheckpointAuto
+                ? buttonCheckpointAutoImage
+                : buttonCheckpointOffImage;
+        const title = isBeingCreated
+            ? 'Checkpoint wird erstellt'
+            : isCheckpointAuto
+                ? 'Automatische Checkpoints ausschalten'
+                : 'Automatische Checkpoints einschalten';
         button.title = title;
         button.setAttribute('aria-label', title);
     }
@@ -3779,35 +3764,21 @@
         if (typeof InputEvent === 'undefined' || typeof KeyboardEvent === 'undefined' ) {
             throw new Error('Der Browser unterstützt die benötigten Chat-Events nicht.' );
         }
-        editor.dispatchEvent(
-            new InputEvent(
-                'beforeinput',
-                {
-                    bubbles: true,
-                    data: normalizedMessage,
-                    inputType: 'insertText'
+        editor.dispatchEvent(new InputEvent(
+                'beforeinput', {
+                    bubbles: true, data: normalizedMessage, inputType: 'insertText'
                 }
             )
         );
-        editor.dispatchEvent(
-            new InputEvent(
-                'input',
-                {
-                    bubbles: true,
-                    data: normalizedMessage,
-                    inputType: 'insertText'
+        editor.dispatchEvent(new InputEvent(
+                'input', {
+                    bubbles: true, data: normalizedMessage, inputType: 'insertText'
                 }
             )
         );
-        editor.dispatchEvent(
-            new KeyboardEvent(
-                'keydown',
-                {
-                    bubbles: true,
-                    key: 'Enter',
-                    code: 'Enter',
-                    keyCode: 13,
-                    which: 13
+        editor.dispatchEvent(new KeyboardEvent(
+                'keydown', {
+                    bubbles: true, key: 'Enter', code: 'Enter', keyCode: 13, which: 13
                 }
             )
         );
@@ -3822,32 +3793,14 @@
         const importButton = d.querySelector('.importBtn');
         const hasQueueItems = queueList.size > 0;
         if (banAllButton) {
-            const shouldDisable =
-                isRunning ||
-                !hasQueueItems ||
-                (
-                    activeListAction === 'unban' &&
-                    !banButtonInUnbanAction
-                );
+            const shouldDisable = isRunning || !hasQueueItems || (activeListAction === 'unban' && !banButtonInUnbanAction);
             banAllButton.disabled = shouldDisable;
-            banAllButton.setAttribute(
-                'aria-disabled',
-                String(shouldDisable)
-            );
+            banAllButton.setAttribute('aria-disabled', String(shouldDisable));
         }
         if (unbanAllButton) {
-            const shouldDisable =
-                isRunning ||
-                !hasQueueItems ||
-                (
-                    activeListAction === 'ban' &&
-                    !unbanButtonInBanAction
-                );
+            const shouldDisable = isRunning || !hasQueueItems || (activeListAction === 'ban' && !unbanButtonInBanAction);
             unbanAllButton.disabled = shouldDisable;
-            unbanAllButton.setAttribute(
-                'aria-disabled',
-                String(shouldDisable)
-            );
+            unbanAllButton.setAttribute('aria-disabled', String(shouldDisable));
         }
         LIST_BUTTONS.forEach((listConfig) => {
             const button = d.querySelector(`#${listConfig.id}`);
@@ -3860,7 +3813,7 @@
         if (cancelButton) {
             cancelButton.hidden = !isRunning;
             cancelButton.disabled = !isRunning;
-            cancelButton.textContent = 'x Abbrechen';
+            cancelButton.setAttribute('aria-disabled', String(!isRunning));
         }
         if (backButton) {
             backButton.disabled = isRunning;
@@ -3948,27 +3901,18 @@
             return 0;
         }
         const now = performance.now();
-        const rawEstimatedDuration =
-            remaining * getAverageActionDuration();
+        const rawEstimatedDuration = remaining * getAverageActionDuration();
         if (!Number.isFinite(action.estimatedRemainingMs)) {
             action.estimatedRemainingMs = rawEstimatedDuration;
             action.estimatedRemainingUpdatedAt = now;
             action.lastEtaRecalculationAt = now;
             return action.estimatedRemainingMs;
         }
-        const elapsedSinceUpdate = Math.max(
-            0,
-            now - action.estimatedRemainingUpdatedAt
-        );
-        action.estimatedRemainingMs = Math.max(
-            0,
-            action.estimatedRemainingMs - elapsedSinceUpdate
-        );
+        const elapsedSinceUpdate = Math.max(0, now - action.estimatedRemainingUpdatedAt);
+        action.estimatedRemainingMs = Math.max(0, action.estimatedRemainingMs - elapsedSinceUpdate);
         action.estimatedRemainingUpdatedAt = now;
         if (now - action.lastEtaRecalculationAt >= ETA_REFRESH_INTERVAL) {
-            action.estimatedRemainingMs =
-                action.estimatedRemainingMs * (1 - ETA_SMOOTHING_ALPHA) +
-                rawEstimatedDuration * ETA_SMOOTHING_ALPHA;
+            action.estimatedRemainingMs = action.estimatedRemainingMs * (1 - ETA_SMOOTHING_ALPHA) + rawEstimatedDuration * ETA_SMOOTHING_ALPHA;
             action.lastEtaRecalculationAt = now;
         }
         return action.estimatedRemainingMs;
@@ -3987,11 +3931,7 @@
             return;
         }
         // Exponentiell gewichteter gleitender Durchschnitt. Neue Werte werden berücksichtigt, ohne die Anzeige springen zu lassen.
-        smoothedActionDuration =
-            smoothedActionDuration *
-            (1 - ACTION_DURATION_EWMA_ALPHA) +
-            limitedDuration *
-            ACTION_DURATION_EWMA_ALPHA;
+        smoothedActionDuration = smoothedActionDuration * (1 - ACTION_DURATION_EWMA_ALPHA) + limitedDuration * ACTION_DURATION_EWMA_ALPHA;
     }
     let lastStatusUpdateAt = 0;
     const STATUS_UPDATE_INTERVAL = 200;
@@ -4021,11 +3961,8 @@
             const actionCompleted = Math.min(action.completed, actionTotal);
             const remaining = Math.max(0, actionTotal - actionCompleted);
             const listTotal = action.listTotal ?? action.listInfo.users.size;
-            const actionText = action.action === QMD_ACTION_UNBAN
-                ? 'Entbann-Aktion'
-                : 'Bann-Aktion';
-            const checkpointCountdown =
-                getCheckpointCountdownText(action);
+            const actionText = action.action === QMD_ACTION_UNBAN ? 'Entbann-Aktion' : 'Bann-Aktion';
+            const checkpointCountdown = getCheckpointCountdownText(action);
             const actionRunningText = action.isCheckpointPause
                 ? 'Checkpoint wird gespeichert; Aktion pausiert.'
                 : checkpointCountdown
@@ -4036,11 +3973,7 @@
                 `Übersprungen: ${(action.skipped || 0).toLocaleString('de-DE')}`,
                 `Fehler: ${(action.failed || 0).toLocaleString('de-DE')}`
             ].join(' · ');
-            const estimatedDuration = remaining === 0
-                ? '0 Sekunden'
-                : formatEstimatedDuration(
-                    getStableEstimatedDuration(action, remaining)
-                );
+            const estimatedDuration = remaining === 0 ? '0 Sekunden' : formatEstimatedDuration(getStableEstimatedDuration(action, remaining));
             const reasonText = action.action === QMD_ACTION_UNBAN
                 ? 'Banngrund: Bei einer Entbann-Aktion nicht anwendbar.'
                 : `Banngrund: ${action.listInfo?.banReason || defaultBanReason}`;
@@ -4065,24 +3998,13 @@
         }
         const listUsers = activeListInfo.users;
         const totalCount = listUsers.size;
-        const {
-            completedUsers,
-            skippedUsers
-        } = getDisjointListState(
-            activeListInfo
-        );
+        const {completedUsers, skippedUsers} = getDisjointListState(activeListInfo);
         const skippedCount = skippedUsers.size;
         const completedCount = completedUsers.size;
         const processedCount = completedCount + skippedCount;
         const remainingCount = Math.max(0, totalCount - processedCount);
-        const actionWord =
-            activeListInfo.action === 'unban'
-            ? 'verarbeitet beziehungsweise entbannt'
-            : 'verarbeitet beziehungsweise gebannt';
-        const channelName =
-            activeListInfo.channel ||
-            activeChannel ||
-            'aktuellen Kanal';
+        const actionWord = activeListInfo.action === 'unban' ? 'verarbeitet beziehungsweise entbannt' : 'verarbeitet beziehungsweise gebannt';
+        const channelName = activeListInfo.channel || activeChannel || 'aktuellen Kanal';
         const reasonText =
             activeListInfo.action === 'unban'
                 ? 'Bei dieser Liste wird kein Banngrund angewandt.'
@@ -4093,9 +4015,7 @@
         // Erstellt den sichtbaren Status- und Fortschrittstext.
         let statusText = `Es wurden ${totalCount.toLocaleString('de-DE')} Namen geladen, davon sind ${processedCount.toLocaleString('de-DE')} Namen bei \u25B6 ${channelName} \u25C0 ${actionWord}.`;
         if (activeListInfo.checkpointInfo?.status === 'paused') {
-            const checkpointDate = formatListStatusDate(
-                activeListInfo.checkpointInfo.pausedAt
-            );
+            const checkpointDate = formatListStatusDate(activeListInfo.checkpointInfo.pausedAt);
             statusText += [
                 '',
                 `Checkpoint gespeichert: ${checkpointDate}.`,
@@ -4164,10 +4084,7 @@
         if (checkpointButton) {
             checkpointButton.hidden = isSelectionView || !hasActiveList;
         }
-        const storageButtons = [
-            '.exportDataBtn',
-            '.importDataBtn'
-        ];
+        const storageButtons = ['.exportDataBtn', '.importDataBtn'];
         storageButtons.forEach((selector) => {
             const button = d.querySelector(selector);
             if (!button) {
@@ -4175,10 +4092,7 @@
             }
             button.hidden = !isSelectionView;
         });
-        const buttonsToToggle = [
-            '.banAll',
-            '.unbanAll'
-        ];
+        const buttonsToToggle = ['.banAll', '.unbanAll'];
         buttonsToToggle.forEach((selector) => {
             const button = d.querySelector(selector);
             if (!button) {
@@ -4198,10 +4112,7 @@
             cancelButton.hidden =
                 !activeBulkAction;
         }
-        const navigationDisplay =
-            isSelectionView || hasActiveList
-                ? ''
-                : 'none';
+        const navigationDisplay = isSelectionView || hasActiveList ? '' : 'none';
         if (backButton) {
             backButton.style.display =
                 navigationDisplay;
@@ -4219,21 +4130,21 @@
         const hiddenItemCount = Math.max(0, queueList.size - visibleItems.length);
         const renderItem = (item) => `
             <li>
-                <button class="usercard" data-user="${escapeHtml(item)}" title="Öffnet die Viewer-Card von ${escapeHtml(item)}" aria-label="Viewer-Card von ${escapeHtml(item)} öffnen" >
-                    &#63;
+                <button class="usercard list-action-button" data-user="${escapeHtml(item)}" title="Öffnet die Viewer-Card von ${escapeHtml(item)}" aria-label="Viewer-Card von ${escapeHtml(item)} öffnen">
+                    <img src="${buttonViewercardImage}" alt="" aria-hidden="true">
                 </button>
-                <button class="ignore" data-user="${escapeHtml(item)}" title="Benutzer aus Liste entfernen" >
-                    &#10060;
+                <button class="ignore list-action-button" data-user="${escapeHtml(item)}" title="${escapeHtml(item)} aus Liste entfernen" aria-label="${escapeHtml(item)} aus Liste entfernen">
+                    <img src="${buttonRemoveThisOneImage}" alt="" aria-hidden="true">
                 </button>
-                <button class="unban" data-user="${escapeHtml(item)}" title="Benutzer entbannen" >
-                    unban
+                <button class="unban list-action-button" data-user="${escapeHtml(item)}" title="${escapeHtml(item)} entbannen" aria-label="${escapeHtml(item)} entbannen">
+                    <img src="${buttonUnbanThisOneImage}" alt="" aria-hidden="true">
                 </button>
-                <button class="ban" data-user="${escapeHtml(item)}" title="Benutzer bannen" >
-                    ban
+                <button class="ban list-action-button" data-user="${escapeHtml(item)}" title="${escapeHtml(item)} bannen" aria-label="${escapeHtml(item)} bannen">
+                    <img src="${buttonBanThisOneImage}" alt="" aria-hidden="true">
                 </button>
                 <span>
-                    <a href="https://twitch-tools.rootonline.de/followinglist_viewer.php?username=${encodeURIComponent(item)}"
-                        title="Dieser User folgt … Weiterleitung zu CommanderRoot" target="_blank" rel="noopener noreferrer" >
+                    <a href="https://www.twitch.tv/${encodeURIComponent(item)}/about"
+                        title="Twitch-Profil von ${escapeHtml(item)} öffnen" target="_blank" rel="noopener noreferrer">
                         ${escapeHtml(item)}
                     </a>
                 </span>
@@ -4257,7 +4168,7 @@
             inner = `
             <div id="empty" class="empty">
             <img class="toggleImport" src="https://raw.githubusercontent.com/QueerModsDACH/MagicCleaningTool/main/pix/Queermodsdach_Banner_1920x960.png"
-            title="Start Magic Cleaning Tool" alt="Magic Cleaning Tool starten" width="580" style="cursor: pointer; max-height: 270px; min-height: 270px" >
+            title="Start Magic Cleaning Tool" alt="Magic Cleaning Tool starten" style="cursor: pointer;">
             </div>
             `;
         } else {
@@ -4455,10 +4366,7 @@
                     if (!isModMenuVisible) {
                         return;
                     }
-                    dropdownList.style.display =
-                        dropdownList.style.display === 'none'
-                            ? 'block'
-                            : 'none';
+                    dropdownList.style.display = dropdownList.style.display === 'none' ? 'block' : 'none';
                 }
             );
             dropdownList.addEventListener(
@@ -4472,19 +4380,9 @@
             );
             if (!state.documentClickHandler) {
                 state.documentClickHandler = (event) => {
-                    const clickedInsideMenu =
-                        (
-                            state.logoContainer &&
-                            state.logoContainer.contains( event.target )
-                        ) ||
-                        (
-                            state.dropdownButton &&
-                            state.dropdownButton.contains( event.target )
-                        ) ||
-                        (
-                            state.dropdownList &&
-                            state.dropdownList.contains( event.target )
-                        );
+                    const clickedInsideMenu = (state.logoContainer && state.logoContainer.contains( event.target )) ||
+                        (state.dropdownButton && state.dropdownButton.contains( event.target )) ||
+                        (state.dropdownList && state.dropdownList.contains( event.target ));
                     if (!clickedInsideMenu && state.dropdownList ) {
                         state.dropdownList.style.display = 'none';
                     }
@@ -4588,16 +4486,19 @@
         if (!anchorElement) {
             return;
         }
-        const twitchBar =
-            anchorElement.parentElement &&
-            anchorElement.parentElement.parentElement &&
-            anchorElement.parentElement.parentElement.parentElement;
-        if (twitchBar && !twitchBar.contains(activateBtn) ) {
-            console.log(LOGPREFIX, `Moderationswerkzeuge für ${moderatedChannel} erkannt.`);
-            twitchBar.insertBefore(activateBtn, twitchBar.firstChild);
-            appendToolToDocument();
-            makeToolDraggable();
+        const twitchBar = anchorElement.parentElement;
+        if (!twitchBar) {
+            return;
         }
+        if (!twitchBar.contains(activateBtn)) {
+            console.log(
+                LOGPREFIX,
+                `Moderationswerkzeuge für ${moderatedChannel} erkannt.`
+            );
+            twitchBar.insertBefore(activateBtn, anchorElement);
+        }
+        appendToolToDocument();
+        makeToolDraggable();
     }
     let lastKnownChannel = getModeratedChannel();
     // Reagiert auf Änderungen des aktuellen Moderationskanals.
